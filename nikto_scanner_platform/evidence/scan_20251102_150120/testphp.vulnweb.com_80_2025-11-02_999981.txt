@@ -1,0 +1,46 @@
+---------------------------------------------------------------------------
+			  Information
+---------------------------------------------------------------------------
+Test ID:  	999981
+References: 	https://www.acunetix.com/vulnerabilities/web/insecure-clientaccesspolicy-xml-file/
+Message:  	/clientaccesspolicy.xml contains 12 lines which should be manually viewed for improper domains or wildcards. See: https://www.acunetix.com/vulnerabilities/web/insecure-clientaccesspolicy-xml-file/
+Reason:   	
+---------------------------------------------------------------------------
+			  Request
+---------------------------------------------------------------------------
+GET /clientaccesspolicy.xml HTTP/1.1
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36
+Connection: Keep-Alive
+Host: testphp.vulnweb.com
+
+---------------------------------------------------------------------------
+			  Response
+---------------------------------------------------------------------------
+HTTP/1.1 200 OK
+server: nginx/1.19.0
+date: Sun, 02 Nov 2025 09:34:54 GMT
+content-type: text/xml
+content-length: 307
+last-modified: Fri, 07 Sep 2012 08:28:45 GMT
+connection: keep-alive
+etag: "5049b03d-133"
+accept-ranges: bytes
+
+<?xml version="1.0" encoding="utf-8"?>
+<access-policy>
+	<cross-domain-access>
+    <!--
+		<allow-from http-request-headers="*">
+			<domain uri="*"/>
+		</allow-from>
+    -->        
+		<grant-to>
+			<resource path="/" include-subpaths="true"/>
+		</grant-to>
+	</cross-domain-access>
+</access-policy>
+---------------------------------------------------------------------------
+			  Data Objects
+---------------------------------------------------------------------------
+REQUEST:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36","Connection":"Keep-Alive","whisker":{"http_space1":" ","ssl_certfile":null,"http_eol":"\r\n","uri_param_sep":"?","retry":0,"timeout":10,"force_open":0,"ssl_save_info":1,"protocol":"HTTP","lowercase_incoming_headers":1,"uri":"/clientaccesspolicy.xml","uri_prefix":"","trailing_slurp":0,"invalid_protocol_return_value":1,"port":80,"force_bodysnatch":0,"MAGIC":31339,"version":"1.1","force_close":0,"max_size":750000,"ignore_duplicate_headers":0,"method":"GET","require_newline_after_headers":0,"include_host_in_uri":0,"normalize_incoming_headers":1,"ssl_rsacertfile":null,"uri_postfix":"","ssl":0,"host":"testphp.vulnweb.com","keep-alive":1,"http_space2":" "},"Host":"testphp.vulnweb.com"}
+RESPONSE:{"server":"nginx/1.19.0","content-length":"307","accept-ranges":"bytes","etag":"\"5049b03d-133\"","connection":"keep-alive","whisker":{"uri_requested":"/clientaccesspolicy.xml","http_space2":" ","uri":"/clientaccesspolicy.xml","stats_syns":3,"lowercase_incoming_headers":1,"header_order":["server","date","content-type","content-length","last-modified","connection","etag","accept-ranges"],"http_data_sent":1,"socket_state":1,"http_eol":"\r\n","http_space1":" ","protocol":"HTTP","message":"OK","stats_reqs":183,"data":"<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<access-policy>\r\n\t<cross-domain-access>\r\n    <!--\r\n\t\t<allow-from http-request-headers=\"*\">\r\n\t\t\t<domain uri=\"*\"/>\r\n\t\t</allow-from>\r\n    -->        \r\n\t\t<grant-to>\r\n\t\t\t<resource path=\"/\" include-subpaths=\"true\"/>\r\n\t\t</grant-to>\r\n\t</cross-domain-access>\r\n</access-policy>","MAGIC":31340,"version":"1.1","code":200},"date":"Sun, 02 Nov 2025 09:34:54 GMT","content-type":"text/xml","last-modified":"Fri, 07 Sep 2012 08:28:45 GMT"}

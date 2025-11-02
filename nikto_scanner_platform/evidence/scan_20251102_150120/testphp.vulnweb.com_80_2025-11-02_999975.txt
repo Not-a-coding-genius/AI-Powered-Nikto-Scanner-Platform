@@ -1,0 +1,38 @@
+---------------------------------------------------------------------------
+			  Information
+---------------------------------------------------------------------------
+Test ID:  	999975
+References: 	http://jeremiahgrossman.blogspot.com/2008/05/crossdomainxml-invites-cross-site.html
+Message:  	/crossdomain.xml contains a full wildcard entry. See: http://jeremiahgrossman.blogspot.com/2008/05/crossdomainxml-invites-cross-site.html
+Reason:   	
+---------------------------------------------------------------------------
+			  Request
+---------------------------------------------------------------------------
+GET /crossdomain.xml HTTP/1.1
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36
+Connection: Keep-Alive
+Host: testphp.vulnweb.com
+
+---------------------------------------------------------------------------
+			  Response
+---------------------------------------------------------------------------
+HTTP/1.1 200 OK
+server: nginx/1.19.0
+date: Sun, 02 Nov 2025 09:34:55 GMT
+content-type: text/xml
+content-length: 224
+last-modified: Tue, 11 Sep 2012 10:30:22 GMT
+connection: keep-alive
+etag: "504f12be-e0"
+accept-ranges: bytes
+
+<?xml version="1.0"?>
+<!DOCTYPE cross-domain-policy SYSTEM "http://www.adobe.com/xml/dtds/cross-domain-policy.dtd">
+<cross-domain-policy>
+<allow-access-from domain="*" to-ports="*" secure="false"/>
+</cross-domain-policy>
+---------------------------------------------------------------------------
+			  Data Objects
+---------------------------------------------------------------------------
+REQUEST:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36","Connection":"Keep-Alive","whisker":{"keep-alive":1,"http_space2":" ","ssl":0,"host":"testphp.vulnweb.com","ssl_rsacertfile":null,"uri_postfix":"","include_host_in_uri":0,"normalize_incoming_headers":1,"ignore_duplicate_headers":0,"require_newline_after_headers":0,"method":"GET","MAGIC":31339,"force_close":0,"force_bodysnatch":0,"version":"1.1","max_size":750000,"port":80,"invalid_protocol_return_value":1,"uri_prefix":"","trailing_slurp":0,"lowercase_incoming_headers":1,"uri":"/crossdomain.xml","force_open":0,"timeout":10,"retry":0,"protocol":"HTTP","ssl_save_info":1,"uri_param_sep":"?","http_eol":"\r\n","ssl_certfile":null,"http_space1":" "},"Host":"testphp.vulnweb.com"}
+RESPONSE:{"accept-ranges":"bytes","content-length":"224","server":"nginx/1.19.0","content-type":"text/xml","last-modified":"Tue, 11 Sep 2012 10:30:22 GMT","connection":"keep-alive","whisker":{"uri_requested":"/crossdomain.xml","http_space2":" ","stats_syns":3,"uri":"/crossdomain.xml","header_order":["server","date","content-type","content-length","last-modified","connection","etag","accept-ranges"],"lowercase_incoming_headers":1,"protocol":"HTTP","message":"OK","stats_reqs":184,"MAGIC":31340,"data":"<?xml version=\"1.0\"?>\r\n<!DOCTYPE cross-domain-policy SYSTEM \"http://www.adobe.com/xml/dtds/cross-domain-policy.dtd\">\r\n<cross-domain-policy>\r\n<allow-access-from domain=\"*\" to-ports=\"*\" secure=\"false\"/>\r\n</cross-domain-policy>","version":"1.1","code":200,"http_data_sent":1,"socket_state":1,"http_eol":"\r\n","http_space1":" "},"date":"Sun, 02 Nov 2025 09:34:55 GMT","etag":"\"504f12be-e0\""}

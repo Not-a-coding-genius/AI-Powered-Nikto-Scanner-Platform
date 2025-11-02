@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Security Analysis Dashboard - Nikto Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .critical { color: #e74c3c; }
+        .high { color: #f39c12; }
+        .medium { color: #3498db; }
+        .low { color: #2ecc71; }
+        .total { color: #9b59b6; }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2:before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 15px;
+            border-radius: 4px;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 25px;
+            font-size: 1.5em;
+        }
+        
+        p {
+            margin: 15px 0;
+            color: #555;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+        
+        li {
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        code {
+            background: #f8f9fa;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+            border: 1px solid #e9ecef;
+        }
+        
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        pre code {
+            background: transparent;
+            border: none;
+            color: #ecf0f1;
+        }
+        
+        strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 0 5px;
+        }
+        
+        .badge-critical {
+            background: #fee;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .badge-high {
+            background: #fef5e7;
+            color: #f39c12;
+            border: 1px solid #f39c12;
+        }
+        
+        .badge-medium {
+            background: #ebf5fb;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+        
+        .badge-low {
+            background: #eafaf1;
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+        
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .footer p {
+            margin: 10px 0;
+            color: white;
+        }
+        
+        .footer strong {
+            color: #fff;
+            font-weight: 700;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .timestamp {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #666;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 Security Analysis Dashboard</h1>
+        <p class="subtitle">AI-Powered Vulnerability Assessment Report</p>
+        <p class="timestamp">⏰ Generated: November 02, 2025 at 03:19 PM</p>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Findings</div>
+            <div class="stat-number total">5</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Critical</div>
+            <div class="stat-number critical">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">High</div>
+            <div class="stat-number high">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Medium</div>
+            <div class="stat-number medium">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Low</div>
+            <div class="stat-number low">5</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>🔒 AI-Powered Security Analysis Report</h1>
+<p><strong>Generated:</strong> 2025-11-02 15:19:02<br />
+<strong>Powered by:</strong> Google Gemini (FREE)</p>
+<hr />
+<h2>Security Assessment Report: Nikto Web Vulnerability Scan</h2>
+<p><strong>Date:</strong> October 26, 2023<br />
+<strong>Target Host:</strong> testphp.vulnweb.com (44.228.249.3)<br />
+<strong>Scan Tool:</strong> Nikto<br />
+<strong>Total Findings:</strong> 5</p>
+<hr />
+<h2>1. EXECUTIVE SUMMARY</h2>
+<p>A recent Nikto web vulnerability scan of <code>testphp.vulnweb.com</code> identified several security misconfigurations and information disclosure risks. The most significant findings include overly permissive cross-domain policies for Flash and Silverlight applications, which could facilitate cross-site data access and client-side attacks. Additionally, the absence of the <code>X-Content-Type-Options</code> header increases the risk of MIME-sniffing attacks, potentially leading to Cross-Site Scripting (XSS). These vulnerabilities, if exploited, could compromise data integrity, confidentiality, and user trust.</p>
+<hr />
+<h2>2. CRITICAL FINDINGS</h2>
+<p>Based on the scan results, the following vulnerabilities are deemed most critical:</p>
+<h3>1. Insecure Cross-Domain Policies (Flash &amp; Silverlight)</h3>
+<ul>
+<li><strong>Risk Level:</strong> HIGH</li>
+<li><strong>Why it's dangerous:</strong> The <code>/crossdomain.xml</code> and <code>/clientaccesspolicy.xml</code> files contain full wildcard entries (<code>*</code>). This configuration explicitly permits any domain to make cross-origin requests to the server, potentially allowing malicious third-party websites to read sensitive data, execute arbitrary actions on behalf of the user, or exfiltrate data from the application via Flash or Silverlight applications hosted on other domains. This significantly broadens the attack surface for Cross-Site Request Forgery (CSRF) and data theft.</li>
+<li><strong>Affected Component:</strong> Web application server configuration files (<code>crossdomain.xml</code>, <code>clientaccesspolicy.xml</code>)</li>
+</ul>
+<h3>2. Missing X-Content-Type-Options Header</h3>
+<ul>
+<li><strong>Risk Level:</strong> MEDIUM</li>
+<li><strong>Why it's dangerous:</strong> The <code>X-Content-Type-Options</code> header, specifically with the <code>nosniff</code> directive, prevents browsers from "sniffing" the content type of a response. Without this header, a browser might interpret a response as a different content type (e.g., executing HTML/JavaScript from a file expected to be an image), which can lead to Cross-Site Scripting (XSS) attacks, especially when user-supplied content is served.</li>
+<li><strong>Affected Component:</strong> Web server configuration / Application HTTP response headers</li>
+</ul>
+<h3>3. Information Disclosure: X-Powered-By Header</h3>
+<ul>
+<li><strong>Risk Level:</strong> LOW</li>
+<li><strong>Why it's dangerous:</strong> The server is revealing its <code>X-Powered-By</code> header, indicating the specific PHP version (<code>PHP/5.6.40-38+ubuntu20.04.1+deb.sury.org+1</code>). While not a vulnerability in itself, this information provides attackers with valuable intelligence about the underlying technology stack, making it easier to identify known vulnerabilities for that specific version and target exploitation efforts.</li>
+<li><strong>Affected Component:</strong> Web server / Application server HTTP response headers</li>
+</ul>
+<hr />
+<h2>3. REMEDIATION STEPS</h2>
+<h3>1. Remediation for Insecure Cross-Domain Policies</h3>
+<ul>
+<li><strong>Specific Fix Instructions:</strong><ul>
+<li><strong>Restrict Wildcards:</strong> Review and remove the full wildcard (<code>&lt;allow-access-from domain="*" /&gt;</code> or similar) entries from both <code>/crossdomain.xml</code> and <code>/clientaccesspolicy.xml</code>.</li>
+<li><strong>Specify Allowed Domains:</strong> Explicitly list only trusted domains that require cross-origin access. If no domains require such access, consider removing these files entirely or configuring them to deny all access by default.</li>
+</ul>
+</li>
+<li><strong>Configuration Changes Needed:</strong><ul>
+<li><strong>For <code>/crossdomain.xml</code> (Flash/Flex):</strong><br />
+<code>xml
+    &lt;?xml version="1.0"?&gt;
+    &lt;!DOCTYPE cross-domain-policy SYSTEM "http://www.adobe.com/xml/dtds/cross-domain-policy.dtd"&gt;
+    &lt;cross-domain-policy&gt;
+        &lt;!-- Allow specific domains (e.g., your trusted subdomains or partner sites) --&gt;
+        &lt;allow-access-from domain="sub.yourdomain.com" /&gt;
+        &lt;allow-access-from domain="partner.example.com" /&gt;
+        &lt;!-- Or, if no cross-domain access is needed: --&gt;
+        &lt;!-- &lt;allow-access-from domain="none" /&gt; --&gt;
+    &lt;/cross-domain-policy&gt;</code></li>
+<li><strong>For <code>/clientaccesspolicy.xml</code> (Silverlight):</strong><br />
+<code>xml
+    &lt;?xml version="1.0" encoding="utf-8"?&gt;
+    &lt;access-policy&gt;
+        &lt;cross-domain-access&gt;
+            &lt;policy&gt;
+                &lt;!-- Allow specific domains --&gt;
+                &lt;allow-from http-methods="*"&gt;
+                    &lt;domain uri="http://sub.yourdomain.com"/&gt;
+                    &lt;domain uri="https://secure.example.com"/&gt;
+                &lt;/allow-from&gt;
+                &lt;grant-to&gt;
+                    &lt;resource path="/" include-subpaths="true"/&gt;
+                &lt;/grant-to&gt;
+            &lt;/policy&gt;
+        &lt;/cross-domain-access&gt;
+    &lt;/access-policy&gt;</code></li>
+</ul>
+</li>
+<li><strong>Important Note:</strong> If the application does not utilize Flash or Silverlight technologies requiring cross-domain communication, these files should be removed or configured to be as restrictive as possible.</li>
+</ul>
+<h3>2. Remediation for Missing X-Content-Type-Options Header</h3>
+<ul>
+<li><strong>Specific Fix Instructions:</strong> Configure the web server or application to include the <code>X-Content-Type-Options: nosniff</code> header in all HTTP responses.</li>
+<li><strong>Configuration Changes Needed:</strong><ul>
+<li><strong>Apache (in <code>httpd.conf</code> or <code>.htaccess</code>):</strong><br />
+<code>apache
+    Header always set X-Content-Type-Options "nosniff"</code></li>
+<li><strong>Nginx (in <code>nginx.conf</code>):</strong><br />
+<code>nginx
+    add_header X-Content-Type-Options "nosniff";</code></li>
+<li><strong>PHP (in application code, at the top of relevant scripts):</strong><br />
+<code>php
+    header("X-Content-Type-Options: nosniff");</code></li>
+<li><strong>Other Web Servers/Frameworks:</strong> Refer to documentation for equivalent header configuration.</li>
+</ul>
+</li>
+</ul>
+<h3>3. Remediation for Information Disclosure: X-Powered-By Header</h3>
+<ul>
+<li><strong>Specific Fix Instructions:</strong> Disable or remove the <code>X-Powered-By</code> header from all HTTP responses.</li>
+<li><strong>Configuration Changes Needed:</strong><ul>
+<li><strong>PHP:</strong> Modify the <code>php.ini</code> file.<br />
+<code>ini
+    expose_php = Off</code><br />
+    Restart the web server (e.g., Apache, Nginx) after making this change.</li>
+<li><strong>Apache (if <code>mod_headers</code> is enabled and PHP is served via <code>mod_php</code>):</strong><br />
+<code>apache
+    Header unset X-Powered-By</code></li>
+<li><strong>Nginx:</strong> While Nginx itself doesn't typically add an <code>X-Powered-By</code> for PHP, if it's being added by an upstream (e.g., php-fpm), you can remove it in Nginx:<br />
+<code>nginx
+    fastcgi_hide_header X-Powered-By;</code></li>
+<li><strong>Other Web Servers/Frameworks:</strong> Consult documentation for specific instructions to remove or suppress this header.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>4. COMPLIANCE IMPACT</h2>
+<p>The identified vulnerabilities have implications across various security standards:</p>
+<h3>OWASP Top 10 (2021)</h3>
+<ul>
+<li><strong>Insecure Cross-Domain Policies:</strong> Directly relates to <strong>A01:2021-Broken Access Control</strong> by allowing unauthorized cross-origin access and <strong>A05:2021-Security Misconfiguration</strong> due to improper configuration of access policies.</li>
+<li><strong>Missing X-Content-Type-Options Header:</strong> Primarily <strong>A05:2021-Security Misconfiguration</strong>. Could indirectly contribute to <strong>A03:2021-Injection</strong> (specifically XSS) if MIME-sniffing leads to arbitrary script execution.</li>
+<li><strong>Information Disclosure (X-Powered-By):</strong> Falls under <strong>A05:2021-Security Misconfiguration</strong> as it's an unnecessary exposure of system details.</li>
+</ul>
+<h3>PCI DSS Compliance</h3>
+<ul>
+<li><strong>Insecure Cross-Domain Policies:</strong> Violates <strong>Requirement 6.3</strong> (Develop and maintain secure applications) by not addressing common coding vulnerabilities and <strong>Requirement 2.2</strong> (Develop configuration standards for all system components) by not securely configuring application resources. Could also impact <strong>Requirement 1.2/1.3</strong> (Firewall/router configurations restricting unnecessary traffic) if not properly segmented.</li>
+<li><strong>Missing X-Content-Type-Options Header:</strong> Impacts <strong>Requirement 6.3</strong> (Develop and maintain secure applications) by not incorporating industry best practices for secure coding and preventing vulnerabilities like XSS.</li>
+<li><strong>Information Disclosure (X-Powered-By):</strong> Relates to <strong>Requirement 2.2</strong> (Develop configuration standards) by exposing unnecessary system information and <strong>Requirement 6.3.1</strong> (Removing unnecessary functionality).</li>
+</ul>
+<h3>ISO 27001 Requirements</h3>
+<ul>
+<li><strong>Insecure Cross-Domain Policies:</strong> Impacts <strong>A.5.18 (Access Control)</strong>, <strong>A.8.2 (Secure configuration)</strong>, <strong>A.8.20 (Secure development lifecycle)</strong>, and <strong>A.8.21 (Web application security)</strong> by failing to implement robust access control mechanisms and secure coding practices.</li>
+<li><strong>Missing X-Content-Type-Options Header:</strong> Pertains to <strong>A.8.2 (Secure configuration)</strong> and <strong>A.8.20 (Secure development lifecycle)</strong> by not ensuring secure application configuration and development.</li>
+<li><strong>Information Disclosure (X-Powered-By):</strong> Relevant to <strong>A.8.2 (Secure configuration)</strong> for not hardening default configurations and <strong>A.5.14 (Information transfer)</strong> regarding preventing unauthorized disclosure.</li>
+</ul>
+<hr />
+<h2>5. NEXT STEPS</h2>
+<ol>
+<li><strong>Prioritize Remediation:</strong> Immediately address the "Insecure Cross-Domain Policies" and "Missing X-Content-Type-Options Header" findings due to their potential for high impact.<ul>
+<li><strong>Timeline:</strong> Within 1 week.</li>
+</ul>
+</li>
+<li><strong>Implement All Remediation Steps:</strong> Apply the recommended fixes for all identified vulnerabilities.<ul>
+<li><strong>Timeline:</strong> Within 2 weeks.</li>
+</ul>
+</li>
+<li><strong>Conduct Re-scan:</strong> Perform another Nikto scan and potentially a more comprehensive vulnerability assessment (e.g., with an authenticated DAST scanner) to verify that all vulnerabilities have been successfully remediated.<ul>
+<li><strong>Timeline:</strong> Immediately after remediation, within 3 weeks of this report.</li>
+</ul>
+</li>
+<li><strong>Implement Web Application Firewall (WAF):</strong> Consider deploying a WAF as an additional layer of defense to mitigate against common web exploits, including XSS and misconfiguration exploits, while long-term remediation is in progress.<ul>
+<li><strong>Timeline:</strong> Evaluation and deployment plan within 1 month.</li>
+</ul>
+</li>
+<li><strong>Secure Development Training:</strong> Provide developers with training on secure coding practices, focusing on common web vulnerabilities and secure configuration management.<ul>
+<li><strong>Timeline:</strong> Ongoing, with initial session within 2 months.</li>
+</ul>
+</li>
+<li><strong>Periodic Scans:</strong> Establish a regular schedule for automated vulnerability scanning (e.g., monthly) and periodic manual penetration testing to ensure ongoing security posture.<ul>
+<li><strong>Timeline:</strong> Bi-monthly automated scans, annual manual pen test.</li>
+</ul>
+</li>
+</ol>
+        
+        <div class="footer">
+            <p><strong>🛡️ Nikto Scanner Platform with AI Analysis</strong></p>
+            <p>Powered by Google Gemini AI | Developed by Samyucta Asriram</p>
+            <p>📧 samyuctaasriram@gmail.com</p>
+            <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">
+                Final Year CSE Project | Information Security
+            </p>
+        </div>
+    </div>
+</body>
+</html>

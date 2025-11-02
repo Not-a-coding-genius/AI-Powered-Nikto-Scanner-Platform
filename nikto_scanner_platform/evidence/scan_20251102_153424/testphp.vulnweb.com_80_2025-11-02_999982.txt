@@ -1,0 +1,46 @@
+---------------------------------------------------------------------------
+			  Information
+---------------------------------------------------------------------------
+Test ID:  	999982
+References: 	https://docs.microsoft.com/en-us/previous-versions/windows/silverlight/dotnet-windows-silverlight/cc197955(v=vs.95)?redirectedfrom=MSDN
+Message:  	/clientaccesspolicy.xml contains a full wildcard entry. See: https://docs.microsoft.com/en-us/previous-versions/windows/silverlight/dotnet-windows-silverlight/cc197955(v=vs.95)?redirectedfrom=MSDN
+Reason:   	
+---------------------------------------------------------------------------
+			  Request
+---------------------------------------------------------------------------
+GET /clientaccesspolicy.xml HTTP/1.1
+Connection: Keep-Alive
+Host: testphp.vulnweb.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36
+
+---------------------------------------------------------------------------
+			  Response
+---------------------------------------------------------------------------
+HTTP/1.1 200 OK
+server: nginx/1.19.0
+date: Sun, 02 Nov 2025 10:08:07 GMT
+content-type: text/xml
+content-length: 307
+last-modified: Fri, 07 Sep 2012 08:28:45 GMT
+connection: keep-alive
+etag: "5049b03d-133"
+accept-ranges: bytes
+
+<?xml version="1.0" encoding="utf-8"?>
+<access-policy>
+	<cross-domain-access>
+    <!--
+		<allow-from http-request-headers="*">
+			<domain uri="*"/>
+		</allow-from>
+    -->        
+		<grant-to>
+			<resource path="/" include-subpaths="true"/>
+		</grant-to>
+	</cross-domain-access>
+</access-policy>
+---------------------------------------------------------------------------
+			  Data Objects
+---------------------------------------------------------------------------
+REQUEST:{"whisker":{"ssl_rsacertfile":null,"method":"GET","max_size":750000,"trailing_slurp":0,"ssl_certfile":null,"force_bodysnatch":0,"ssl":0,"require_newline_after_headers":0,"ssl_save_info":1,"force_close":0,"lowercase_incoming_headers":1,"timeout":10,"uri_postfix":"","uri_prefix":"","http_space1":" ","keep-alive":1,"protocol":"HTTP","uri_param_sep":"?","retry":0,"uri":"/clientaccesspolicy.xml","include_host_in_uri":0,"port":80,"host":"testphp.vulnweb.com","version":"1.1","http_eol":"\r\n","normalize_incoming_headers":1,"MAGIC":31339,"force_open":0,"invalid_protocol_return_value":1,"ignore_duplicate_headers":0,"http_space2":" "},"Connection":"Keep-Alive","Host":"testphp.vulnweb.com","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36"}
+RESPONSE:{"server":"nginx/1.19.0","last-modified":"Fri, 07 Sep 2012 08:28:45 GMT","date":"Sun, 02 Nov 2025 10:08:07 GMT","content-length":"307","etag":"\"5049b03d-133\"","accept-ranges":"bytes","content-type":"text/xml","whisker":{"data":"<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<access-policy>\r\n\t<cross-domain-access>\r\n    <!--\r\n\t\t<allow-from http-request-headers=\"*\">\r\n\t\t\t<domain uri=\"*\"/>\r\n\t\t</allow-from>\r\n    -->        \r\n\t\t<grant-to>\r\n\t\t\t<resource path=\"/\" include-subpaths=\"true\"/>\r\n\t\t</grant-to>\r\n\t</cross-domain-access>\r\n</access-policy>","socket_state":1,"lowercase_incoming_headers":1,"http_eol":"\r\n","uri_requested":"/clientaccesspolicy.xml","version":"1.1","http_data_sent":1,"stats_syns":3,"message":"OK","uri":"/clientaccesspolicy.xml","http_space2":" ","header_order":["server","date","content-type","content-length","last-modified","connection","etag","accept-ranges"],"protocol":"HTTP","code":200,"stats_reqs":183,"MAGIC":31340,"http_space1":" "},"connection":"keep-alive"}

@@ -1,0 +1,6 @@
+host,port,url,method,description,test_id,osvdb,references,tuning_class,severity
+testphp.vulnweb.com,80,/,GET,Retrieved x-powered-by header: PHP/5.6.40-38+ubuntu20.04.1+deb.sury.org+1.,999986,,,unknown,INFO
+testphp.vulnweb.com,80,/,GET,The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type.,999103,,https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/,unknown,INFO
+testphp.vulnweb.com,80,/clientaccesspolicy.xml,GET,/clientaccesspolicy.xml contains a full wildcard entry.,999982,,https://docs.microsoft.com/en-us/previous-versions/windows/silverlight/dotnet-windows-silverlight/cc197955(v=vs.95)?redirectedfrom=MSDN,unknown,INFO
+testphp.vulnweb.com,80,/clientaccesspolicy.xml,GET,/clientaccesspolicy.xml contains 12 lines which should be manually viewed for improper domains or wildcards.,999981,,https://www.acunetix.com/vulnerabilities/web/insecure-clientaccesspolicy-xml-file/,unknown,INFO
+testphp.vulnweb.com,80,/crossdomain.xml,GET,/crossdomain.xml contains a full wildcard entry.,999975,,http://jeremiahgrossman.blogspot.com/2008/05/crossdomainxml-invites-cross-site.html,unknown,INFO

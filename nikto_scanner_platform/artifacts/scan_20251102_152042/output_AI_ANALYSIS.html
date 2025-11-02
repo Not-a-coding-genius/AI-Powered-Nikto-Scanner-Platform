@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Security Analysis Dashboard - Nikto Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .critical { color: #e74c3c; }
+        .high { color: #f39c12; }
+        .medium { color: #3498db; }
+        .low { color: #2ecc71; }
+        .total { color: #9b59b6; }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #667eea;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2:before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 15px;
+            border-radius: 4px;
+        }
+        
+        h3 {
+            color: #34495e;
+            margin-top: 25px;
+            font-size: 1.5em;
+        }
+        
+        p {
+            margin: 15px 0;
+            color: #555;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+        
+        li {
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        code {
+            background: #f8f9fa;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+            border: 1px solid #e9ecef;
+        }
+        
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        pre code {
+            background: transparent;
+            border: none;
+            color: #ecf0f1;
+        }
+        
+        strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 0 5px;
+        }
+        
+        .badge-critical {
+            background: #fee;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .badge-high {
+            background: #fef5e7;
+            color: #f39c12;
+            border: 1px solid #f39c12;
+        }
+        
+        .badge-medium {
+            background: #ebf5fb;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+        
+        .badge-low {
+            background: #eafaf1;
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+        
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .footer p {
+            margin: 10px 0;
+            color: white;
+        }
+        
+        .footer strong {
+            color: #fff;
+            font-weight: 700;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .timestamp {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #666;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 Security Analysis Dashboard</h1>
+        <p class="subtitle">AI-Powered Vulnerability Assessment Report</p>
+        <p class="timestamp">⏰ Generated: November 02, 2025 at 03:28 PM</p>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Findings</div>
+            <div class="stat-number total">5</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Critical</div>
+            <div class="stat-number critical">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">High</div>
+            <div class="stat-number high">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Medium</div>
+            <div class="stat-number medium">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Low</div>
+            <div class="stat-number low">5</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>🔒 AI-Powered Security Analysis Report</h1>
+<p><strong>Generated:</strong> 2025-11-02 15:28:19<br />
+<strong>Powered by:</strong> Google Gemini (FREE)</p>
+<hr />
+<p>Of course. As a senior cybersecurity analyst, here is a comprehensive security report based on the provided Nikto scan results.</p>
+<hr />
+<h2><strong>Web Application Vulnerability Assessment Report</strong></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Date:</strong></td>
+<td style="text-align: left;">October 26, 2023</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target:</strong></td>
+<td style="text-align: left;"><code>testphp.vulnweb.com</code> (44.228.249.3)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Analyst:</strong></td>
+<td style="text-align: left;">Senior Cybersecurity Analyst</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Source:</strong></td>
+<td style="text-align: left;">Nikto Web Vulnerability Scan</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>1. EXECUTIVE SUMMARY</h3>
+<p>A vulnerability scan of the web application <code>testphp.vulnweb.com</code> revealed a <strong>CRITICAL</strong> security risk due to the use of an obsolete and unsupported version of PHP (5.6.40). This exposes the application to numerous publicly known exploits and places business data at significant risk of compromise. Additionally, several medium-risk server misconfigurations were identified that weaken the application's defenses against cross-site attacks and data exfiltration. Immediate remediation is required to address the outdated software and secure the server configuration.</p>
+<h3>2. CRITICAL FINDINGS</h3>
+<p>The following vulnerabilities have been prioritized based on their potential impact on the confidentiality, integrity, and availability of the application.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vulnerability Name</th>
+<th style="text-align: left;">Risk Level</th>
+<th style="text-align: left;">Why It's Dangerous</th>
+<th style="text-align: left;">Affected Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Outdated and Vulnerable PHP Version</strong></td>
+<td style="text-align: left;"><strong>CRITICAL</strong></td>
+<td style="text-align: left;">The server is running PHP 5.6, which reached its official End-of-Life in January 2019. It no longer receives security patches, and there are dozens of well-documented, publicly available exploits for this version. An attacker can easily compromise the entire server.</td>
+<td style="text-align: left;">Web Server (PHP Runtime)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Insecure Cross-Domain Policy</strong></td>
+<td style="text-align: left;"><strong>HIGH</strong></td>
+<td style="text-align: left;">The <code>crossdomain.xml</code> and <code>clientaccesspolicy.xml</code> files contain wildcard (<code>*</code>) entries. This allows any external website using Flash or Silverlight to make authenticated requests to your application, completely bypassing the browser's Same-Origin Policy. This can be exploited to steal user data or perform actions on their behalf (CSRF).</td>
+<td style="text-align: left;">Web Server (File Configuration)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Technology Version Disclosure</strong></td>
+<td style="text-align: left;"><strong>MEDIUM</strong></td>
+<td style="text-align: left;">The <code>X-Powered-By</code> header explicitly states the PHP version is <code>5.6.40</code>. This acts as a signpost for attackers, allowing them to skip reconnaissance and immediately launch version-specific exploits. This finding directly enables the exploitation of the CRITICAL vulnerability above.</td>
+<td style="text-align: left;">Web Server (HTTP Headers)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Missing X-Content-Type-Options Header</strong></td>
+<td style="text-align: left;"><strong>LOW</strong></td>
+<td style="text-align: left;">The absence of this security header allows older browsers to perform "MIME sniffing," where they may misinterpret the content type of a response. This can enable attackers to trick a browser into executing malicious code (e.g., rendering a text file as HTML), leading to Cross-Site Scripting (XSS).</td>
+<td style="text-align: left;">Web Server (HTTP Headers)</td>
+</tr>
+</tbody>
+</table>
+<h3>3. REMEDIATION STEPS</h3>
+<p>The following actions should be taken to mitigate the identified risks.</p>
+<h4>Finding 1: Outdated PHP Version (CRITICAL)</h4>
+<ul>
+<li><strong>Instructions:</strong> The PHP runtime must be upgraded to a currently supported version (e.g., PHP 8.1, 8.2, or 8.3). This is the most critical action item.</li>
+<li><strong>Action Plan:</strong><ol>
+<li>Create a staging or development environment that mirrors the production server.</li>
+<li>Install a supported version of PHP in the staging environment.</li>
+<li>Thoroughly test the application for any code incompatibilities or functional regressions. Update deprecated code as necessary.</li>
+<li>Once testing is complete and successful, schedule a maintenance window to upgrade the production environment.</li>
+</ol>
+</li>
+</ul>
+<h4>Finding 2: Technology Version Disclosure (MEDIUM)</h4>
+<ul>
+<li><strong>Instructions:</strong> Disable the <code>X-Powered-By</code> header to prevent the server from advertising the PHP version.</li>
+<li><strong>Configuration (PHP):</strong><br />
+  In your <code>php.ini</code> file, find and change the following line:<br />
+  ```ini<br />
+  ; Before<br />
+  expose_php = On</li>
+</ul>
+<p>; After<br />
+  expose_php = Off<br />
+<code>- **Configuration (Web Server - Alternative):**
+  - **Apache:** Add this line to `.htaccess` or `httpd.conf`:</code>apache<br />
+    Header unset X-Powered-By<br />
+<code>- **Nginx:** Add this line to your `nginx.conf` within the `http`, `server`, or `location` block:</code>nginx<br />
+    fastcgi_hide_header X-Powered-By;<br />
+    ```</p>
+<h4>Finding 3: Insecure Cross-Domain Policy (HIGH)</h4>
+<ul>
+<li><strong>Instructions:</strong> If your application does not use Adobe Flash or Microsoft Silverlight, <strong>delete</strong> both <code>crossdomain.xml</code> and <code>clientaccesspolicy.xml</code> files from the web root. This is the most secure option, as these technologies are obsolete.</li>
+<li><strong>Configuration (If Deletion is Not an Option):</strong><br />
+  If these files are required for a legacy integration, you must restrict the allowed domains. Replace the wildcard entry with a specific list of trusted domains.</li>
+<li><strong>Code Example for <code>crossdomain.xml</code>:</strong><br />
+  ```xml<br />
+  <!-- VULNERABLE CONFIGURATION --></li>
+</ul>
+<p><cross-domain-policy><br />
+    <allow-access-from domain="*" /><br />
+  </cross-domain-policy></p>
+<!-- SECURE CONFIGURATION -->
+<p><cross-domain-policy><br />
+    <allow-access-from domain="www.trusted-partner.com" /><br />
+    <allow-access-from domain="api.trusted-partner.com" /><br />
+  </cross-domain-policy><br />
+  ```</p>
+<h4>Finding 4: Missing X-Content-Type-Options Header (LOW)</h4>
+<ul>
+<li><strong>Instructions:</strong> Configure the web server to send the <code>X-Content-Type-Options: nosniff</code> header with all responses.</li>
+<li><strong>Configuration (Apache):</strong><br />
+  Add the following line to your <code>.htaccess</code> or <code>httpd.conf</code>:<br />
+<code>apache
+  Header set X-Content-Type-Options "nosniff"</code></li>
+<li><strong>Configuration (Nginx):</strong><br />
+  Add the following line to your <code>nginx.conf</code> inside a <code>server</code> or <code>location</code> block:<br />
+<code>nginx
+  add_header X-Content-Type-Options "nosniff";</code></li>
+</ul>
+<h3>4. COMPLIANCE IMPACT</h3>
+<p>These findings have a direct impact on adherence to major security frameworks.</p>
+<ul>
+<li>
+<p><strong>OWASP Top 10 (2021):</strong></p>
+<ul>
+<li><strong>A06:2021 - Vulnerable and Outdated Components:</strong> The use of End-of-Life PHP 5.6 is a direct violation of this principle.</li>
+<li><strong>A05:2021 - Security Misconfiguration:</strong> The insecure cross-domain policies, information disclosure, and missing security headers are all examples of security misconfiguration.</li>
+</ul>
+</li>
+<li>
+<p><strong>PCI DSS v4.0:</strong></p>
+<ul>
+<li><strong>Requirement 2.2:</strong> "System components are configured and managed securely." The insecure defaults and misconfigurations violate this requirement.</li>
+<li><strong>Requirement 6.3.3:</strong> "All security vulnerabilities are identified and addressed." Failure to upgrade EOL software with known vulnerabilities is a clear failure to meet this requirement and would likely result in a compliance failure.</li>
+</ul>
+</li>
+<li>
+<p><strong>ISO 27001 (2022 Annex A):</strong></p>
+<ul>
+<li><strong>A.8.8 (Management of technical vulnerabilities):</strong> This control requires that "information about technical vulnerabilities of information systems being used shall be obtained in a timely way, the organization’s exposure to such vulnerabilities evaluated and appropriate measures taken to address the associated risk." Using unsupported software is a direct contravention of this control.</li>
+<li><strong>A.8.9 (Configuration management):</strong> "Rules for the secure configuration of information systems shall be established, documented, implemented and monitored." The misconfigured headers and cross-domain policies indicate a lapse in secure configuration management.</li>
+</ul>
+</li>
+</ul>
+<h3>5. NEXT STEPS</h3>
+<p>A phased approach is recommended to address these findings efficiently.</p>
+<ol>
+<li>
+<p><strong>Immediate Actions (Within 24-48 hours):</strong></p>
+<ul>
+<li>Implement the remediation for the <code>X-Powered-By</code> header, <code>X-Content-Type-Options</code> header, and the insecure cross-domain policy files (<code>.xml</code>). These are low-effort, high-impact configuration changes that immediately reduce the application's attack surface.</li>
+</ul>
+</li>
+<li>
+<p><strong>Short-Term Project (1-4 Weeks):</strong></p>
+<ul>
+<li>Initiate a formal project to upgrade the PHP environment. This should be the highest priority development task.</li>
+<li>Assign resources for development, testing (QA), and deployment.</li>
+<li>Establish a firm deadline for the production deployment of the upgraded application.</li>
+</ul>
+</li>
+<li>
+<p><strong>Ongoing Actions:</strong></p>
+<ul>
+<li>Perform an authenticated vulnerability scan after remediation is complete to validate the fixes.</li>
+<li>Incorporate regular vulnerability scanning and a formal patch management policy into the System Development Life Cycle (SDLC) to prevent outdated components from being used in the future.</li>
+</ul>
+</li>
+</ol>
+        
+        <div class="footer">
+            <p><strong>🛡️ Nikto Scanner Platform with AI Analysis</strong></p>
+            <p>Powered by Google Gemini AI | Developed by Samyucta Asriram</p>
+            <p>📧 samyuctaasriram@gmail.com</p>
+            <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">
+                Final Year CSE Project | Information Security
+            </p>
+        </div>
+    </div>
+</body>
+</html>
